@@ -1,3 +1,4 @@
+
 # Document Evidence & Sum Verifier
 
 ## Project Overview
@@ -55,7 +56,7 @@ No external Python packages are required.
 Clone the repository:
 
 ```bash
-git clone YOUR_REPOSITORY_URL
+git clone https://github.com/Nuraykynabay/SDS407_Final_Project.git
 cd SDS407_Final_Project
 ```
 
@@ -72,7 +73,7 @@ Open the project folder in Visual Studio Code and use the integrated terminal.
 ### Test with valid input
 
 ```powershell
-.\\.venv\Scripts\python.exe scripts/verifier.py tests/sample_valid.json
+.\.venv\Scripts\python.exe scripts/verifier.py tests/sample_valid.json
 ```
 
 Expected result: `PASS` (exit code 0).
@@ -80,7 +81,7 @@ Expected result: `PASS` (exit code 0).
 ### Test with mismatched total
 
 ```powershell
-.\\.venv\Scripts\python.exe scripts/verifier.py tests/sample_invalid.json
+.\.venv\Scripts\python.exe scripts/verifier.py tests/sample_invalid.json
 ```
 
 Expected result: `FAIL` (exit code 1).
@@ -88,10 +89,10 @@ Expected result: `FAIL` (exit code 1).
 ### Run security tests
 
 ```powershell
-.\\.venv\Scripts\python.exe tests/security_test.py
+.\.venv\Scripts\python.exe tests/security_test.py
 ```
 
-The security test script checks input validation, file path restrictions, invalid filenames, missing files, incorrect extensions, and invalid JSON.
+The security test script checks input validation, path traversal, external file access, unsafe filenames, missing files, incorrect file extensions, and invalid JSON.
 
 ## How the Verification Works
 
@@ -140,14 +141,14 @@ The two sample JSON files produced the expected results:
 
 ### Security Testing
 
-The security test script completed successfully:
+The security test script previously completed successfully:
 
 **14/14 tests passed.**
 
-The tests covered:
+The tests cover:
 
 - Valid input.
-- Path traversal attempts.
+- Path traversal attempts using an existing external file.
 - Access to files outside the workspace.
 - Unsafe and reserved filenames.
 - Missing input files.

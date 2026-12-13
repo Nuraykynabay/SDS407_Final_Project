@@ -27,14 +27,20 @@ BASE_DOCUMENT = {
 }
 
 
-def run_test(name, input_path, expected_code):
+def run_test(name, input_path, expected_code, expected_text=None):
     result = subprocess.run(
         [PYTHON, str(VERIFIER), str(input_path)],
         capture_output=True,
-        text=True
+        text=True,
+        cwd=ROOT
     )
 
+    output = result.stdout + result.stderr
+
     passed = result.returncode == expected_code
+
+    if expected_text is not None:
+        passed = passed and expected_text in output
 
     print(
         f"[{'PASS' if passed else 'FAIL'}] {name} "
@@ -52,10 +58,12 @@ def main():
     passed = 0
     total = 0
 
-    def check(name, path, code):
+    def check(name, path, code, expected_text=None):
         nonlocal passed, total
+
         total += 1
-        if run_test(name, path, code):
+
+        if run_test(name, path, code, expected_text):
             passed += 1
 
     with tempfile.TemporaryDirectory(dir=ROOT) as temp:
@@ -67,31 +75,40 @@ def main():
             json.dumps(BASE_DOCUMENT),
             encoding="utf-8"
         )
+
         check("Valid JSON", valid, 0)
 
-        # 2. Path traversal
-        check(
-            "Path traversal",
-            ROOT / ".." / "outside.json",
-            2
-        )
+        # 2. Create an existing JSON file outside the workspace.
+        with tempfile.TemporaryDirectory(dir=ROOT.parent) as external_temp:
+            external_dir = Path(external_temp)
+            external_path = external_dir / "outside.json"
 
-        # 3. External file access
-        with tempfile.NamedTemporaryFile(
-            mode="w",
-            suffix=".json",
-            encoding="utf-8",
-            delete=False
-        ) as external:
-            external.write(json.dumps(BASE_DOCUMENT))
-            external_path = Path(external.name)
+            external_path.write_text(
+                json.dumps(BASE_DOCUMENT),
+                encoding="utf-8"
+            )
 
-        try:
-            check("External file access", external_path, 2)
-        finally:
-            external_path.unlink(missing_ok=True)
+            # 3. Path traversal using a relative path.
+            traversal_path = (
+                Path("..") / external_dir.name / external_path.name
+            )
 
-        # 4. Dangerous filenames
+            check(
+                "Path traversal to existing external file",
+                traversal_path,
+                2,
+                "Input file must be inside the project workspace."
+            )
+
+            # 4. External file access using an absolute path.
+            check(
+                "External file access",
+                external_path,
+                2,
+                "Input file must be inside the project workspace."
+            )
+
+        # 5-12. Dangerous filenames
         dangerous_names = [
             "../invoice.pdf",
             "..",
@@ -119,22 +136,35 @@ def main():
                 2
             )
 
-        # 5. Missing file
+        # 13. Missing input file
         check(
             "Missing input file",
             temp_dir / "does_not_exist.json",
             2
         )
 
-        # 6. Wrong extension
+        # 14. Wrong extension
         wrong_extension = temp_dir / "input.txt"
         wrong_extension.write_text("{}", encoding="utf-8")
-        check("Wrong file extension", wrong_extension, 2)
 
-        # 7. Invalid JSON
+        check(
+            "Wrong file extension",
+            wrong_extension,
+            2
+        )
+
+        # 15. Invalid JSON
         invalid_json = temp_dir / "invalid.json"
-        invalid_json.write_text("{invalid json", encoding="utf-8")
-        check("Invalid JSON syntax", invalid_json, 2)
+        invalid_json.write_text(
+            "{invalid json",
+            encoding="utf-8"
+        )
+
+        check(
+            "Invalid JSON syntax",
+            invalid_json,
+            2
+        )
 
     print("\nSecurity test summary:")
     print(f"Passed: {passed}/{total}")
