@@ -22,16 +22,10 @@ The project also includes a custom AI Agent Skill that guides an AI agent in usi
 ```text
 SDS407_Final_Project/
 |
-|-- .agents/
 |-- .github/
 |   |-- skills/
 |       |-- document-evidence-sum-verifier/
 |           |-- SKILL.md
-|
-|-- .vscode/
-|   |-- settings.json
-|
-|-- evidence/
 |
 |-- references/
 |   |-- evidence-validation-rules.md
@@ -56,6 +50,21 @@ SDS407_Final_Project/
 
 No external Python packages are required.
 
+## Installation
+
+Clone the repository:
+
+```bash
+git clone YOUR_REPOSITORY_URL
+cd SDS407_Final_Project
+```
+
+Create a virtual environment:
+
+```powershell
+py -3.12 -m venv .venv
+```
+
 ## How to Run
 
 Open the project folder in Visual Studio Code and use the integrated terminal.
@@ -63,7 +72,7 @@ Open the project folder in Visual Studio Code and use the integrated terminal.
 ### Test with valid input
 
 ```powershell
-.\.venv\Scripts\python.exe scripts/verifier.py tests/sample_valid.json
+.\\.venv\Scripts\python.exe scripts/verifier.py tests/sample_valid.json
 ```
 
 Expected result: `PASS` (exit code 0).
@@ -71,7 +80,7 @@ Expected result: `PASS` (exit code 0).
 ### Test with mismatched total
 
 ```powershell
-.\.venv\Scripts\python.exe scripts/verifier.py tests/sample_invalid.json
+.\\.venv\Scripts\python.exe scripts/verifier.py tests/sample_invalid.json
 ```
 
 Expected result: `FAIL` (exit code 1).
@@ -79,7 +88,7 @@ Expected result: `FAIL` (exit code 1).
 ### Run security tests
 
 ```powershell
-.\.venv\Scripts\python.exe tests/security_test.py
+.\\.venv\Scripts\python.exe tests/security_test.py
 ```
 
 The security test script checks input validation, file path restrictions, invalid filenames, missing files, incorrect extensions, and invalid JSON.
@@ -136,6 +145,7 @@ The security test script completed successfully:
 **14/14 tests passed.**
 
 The tests covered:
+
 - Valid input.
 - Path traversal attempts.
 - Access to files outside the workspace.
@@ -149,6 +159,7 @@ The tests covered:
 The custom `document-evidence-sum-verifier` Skill was tested through an AI coding agent.
 
 The agent successfully:
+
 - Located and read the `SKILL.md` instructions.
 - Located the Python helper script and JSON input files.
 - Followed the documented workflow.
@@ -163,6 +174,6 @@ The source information is treated as metadata and is not independently verified 
 
 ## Author
 
-**SDS407 Final Project**
+**Project:** Document Evidence & Sum Verifier
 
-**Project:** Document Evidence & Sum Verifier 
+**Course:** SDS407
