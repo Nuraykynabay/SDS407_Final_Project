@@ -1,0 +1,40 @@
+
+{
+  "items": [
+    {
+      "label": "Equipment",
+      "amount": "100.00",
+      "source": {
+        "file": "invoice.pdf",
+        "page": 1,
+        "excerpt": "Equipment subtotal: 100.00"
+      }
+    },
+    {
+      "label": "Services",
+      "amount": "200.00",
+      "source": {
+        "file": "invoice.pdf",
+        "page": 2,
+        "excerpt": "Services subtotal: 200.00"
+      }
+    },
+    {
+      "label": "Materials",
+      "amount": "150.00",
+      "source": {
+        "file": "invoice.pdf",
+        "page": 3,
+        "excerpt": "Materials subtotal: 150.00"
+      }
+    }
+  ],
+  "expected_total": {
+    "amount": "500.00",
+    "source": {
+      "file": "summary.pdf",
+      "page": 1,
+      "excerpt": "Total expected amount: 500.00"
+    }
+  }
+}
