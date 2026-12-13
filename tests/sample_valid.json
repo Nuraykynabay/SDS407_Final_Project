@@ -29,11 +29,11 @@
     }
   ],
   "expected_total": {
-    "amount": "450.00",
-    "source": {
-      "file": "summary.pdf",
-      "page": 1,
-      "excerpt": "Total expected amount: 450.00"
+  "amount": "450.00",
+  "source": {
+    "file": "summary.pdf",
+    "page": 1,
+    "excerpt": "Total expected amount: 450.00"
     }
   }
 }

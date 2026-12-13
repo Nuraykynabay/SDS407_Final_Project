@@ -10,78 +10,93 @@ The project also includes a custom AI Agent Skill that guides an AI agent in usi
 
 - Validates JSON input data.
 - Checks required fields and source information.
-- Converts monetary amounts using Python's `Decimal` for accurate calculations.
+- Uses Python's `Decimal` for accurate monetary calculations.
 - Calculates the total of individual items.
 - Compares the calculated total with the expected total.
 - Reports PASS, FAIL, or INVALID INPUT.
+- Validates input file paths and restricts access to files outside the project workspace.
 - Preserves the original input data.
 
 ## Project Structure
 
 ```text
 SDS407_Final_Project/
-│
-├── .github/
-│   └── skills/
-│       └── document-evidence-sum-verifier/
-│           └── SKILL.md
-│
-├── .vscode/
-│   └── settings.json
-│
-├── evidence/
-│
-├── references/
-│   └── evidence-validation-rules.md
-│
-├── scripts/
-│   └── verifier.py
-│
-├── tests/
-│   ├── sample_invalid.json
-│   └── sample_valid.json
-│
-├── .gitignore
-└── README.md
+|
+|-- .agents/
+|-- .github/
+|   |-- skills/
+|       |-- document-evidence-sum-verifier/
+|           |-- SKILL.md
+|
+|-- .vscode/
+|   |-- settings.json
+|
+|-- evidence/
+|
+|-- references/
+|   |-- evidence-validation-rules.md
+|
+|-- scripts/
+|   |-- verifier.py
+|
+|-- tests/
+|   |-- sample_valid.json
+|   |-- sample_invalid.json
+|   |-- security_test.py
+|
+|-- .gitignore
+|-- README.md
+```
 
 ## Requirements
 
-- Python 3
-- Visual Studio Code
-- An AI agent environment that supports custom Agent Skills
+- Python 3.12 or compatible Python 3 version.
+- Visual Studio Code (recommended).
+- An AI agent environment that supports custom Agent Skills.
 
 No external Python packages are required.
 
 ## How to Run
 
-Open the project folder in VS Code.
-
-Run the following commands in the terminal:
+Open the project folder in Visual Studio Code and use the integrated terminal.
 
 ### Test with valid input
 
-```bash
-python scripts/verifier.py tests/sample_valid.json
+```powershell
+.\.venv\Scripts\python.exe scripts/verifier.py tests/sample_valid.json
 ```
 
-### Test with invalid input
+Expected result: `PASS` (exit code 0).
 
-```bash
-python scripts/verifier.py tests/sample_invalid.json
+### Test with mismatched total
+
+```powershell
+.\.venv\Scripts\python.exe scripts/verifier.py tests/sample_invalid.json
 ```
+
+Expected result: `FAIL` (exit code 1).
+
+### Run security tests
+
+```powershell
+.\.venv\Scripts\python.exe tests/security_test.py
+```
+
+The security test script checks input validation, file path restrictions, invalid filenames, missing files, incorrect extensions, and invalid JSON.
 
 ## How the Verification Works
 
 1. The script receives a JSON input file.
-2. It checks whether the required data and fields are present.
-3. It reads the individual amounts.
-4. It calculates the total using Decimal.
-5. It compares the calculated total with the expected total.
-6. It reports the verification result.
+2. It validates the input file path and ensures that the file is inside the project workspace.
+3. It checks whether the required data and fields are present.
+4. It validates monetary amounts using `Decimal`.
+5. It calculates the total of individual items.
+6. It compares the calculated total with the expected total.
+7. It reports the verification result and difference.
 
 ## Agent Skill
 
-The project includes a custom Skill:
+The project includes a custom Agent Skill:
 
 `document-evidence-sum-verifier`
 
@@ -89,32 +104,45 @@ Location:
 
 `.github/skills/document-evidence-sum-verifier/SKILL.md`
 
-The Skill instructs the AI agent to use the Python verification script, follow the validation rules, report actual execution results, and avoid claiming that document evidence has been independently verified when it has not.
+The Skill instructs the AI agent to:
+
+- Use the Python verification script.
+- Follow the documented validation rules.
+- Execute the helper script using the project environment.
+- Report actual execution results.
+- Avoid claiming that original document evidence has been independently verified when it has not.
 
 ## Testing
 
-Two sample JSON files are provided:
+The project includes the following test files:
 
-- `sample_valid.json` – used to test valid input and successful verification.
-- `sample_invalid.json` – used to test invalid input handling.
+- `sample_valid.json` – tests successful verification when calculated and expected totals match.
+- `sample_invalid.json` – tests a mismatched expected total.
+- `security_test.py` – tests security-related input validation and file path restrictions.
 
-## Limitations
+### Test Results
 
-The verifier checks the information supplied in the JSON file. It does not independently verify the original PDF documents or confirm that extracted evidence is authentic.
-
-## Author
-
-SDS407 Final Project
-
-**Project:** Document Evidence & Sum Verifier
-## Test Results
-
-The project was tested using two sample JSON files.
+The two sample JSON files produced the expected results:
 
 | Test Case | Calculated Total | Expected Total | Difference | Result | Exit Code |
 |---|---:|---:|---:|---|---:|
 | Valid input | 450.00 | 450.00 | 0.00 | PASS | 0 |
 | Mismatched total | 450.00 | 500.00 | -50.00 | FAIL | 1 |
+
+### Security Testing
+
+The security test script completed successfully:
+
+**14/14 tests passed.**
+
+The tests covered:
+- Valid input.
+- Path traversal attempts.
+- Access to files outside the workspace.
+- Unsafe and reserved filenames.
+- Missing input files.
+- Incorrect file extensions.
+- Invalid JSON syntax.
 
 ### Agent Integration Testing
 
@@ -127,6 +155,14 @@ The agent successfully:
 - Executed the helper script using the project's virtual environment.
 - Reported the actual terminal output and exit codes.
 
-Both valid and invalid test scenarios produced the expected results.
+## Limitations
 
-**Conclusion:** The Python verifier and custom Agent Skill integration were successfully tested.
+The verifier checks the information supplied in the JSON file. It does not independently inspect the original PDF documents or confirm that extracted evidence is authentic.
+
+The source information is treated as metadata and is not independently verified against the original documents.
+
+## Author
+
+**SDS407 Final Project**
+
+**Project:** Document Evidence & Sum Verifier 
